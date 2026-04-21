@@ -27,18 +27,9 @@ interface ParamsAgente {
  * Lê os dados da avaliação e elabora uma resposta cordial e com palavras-chave de SEO Local.
  */
 export async function analisarEResponderAvaliacao(params: ParamsAgente): Promise<ResultadoAvaliacao> {
-  // Se não tem chave de API configurada, retorna um Mock estático para testar a UI
+  // Se não tem chave de API configurada, falhar explicitamente
   if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "dummy") {
-    // delay falso
-    await new Promise((res) => setTimeout(res, 1500));
-    
-    const sentimentoMock = params.nota >= 4 ? "POSITIVO" : params.nota === 3 ? "NEUTRO" : "NEGATIVO";
-    const desculpa = sentimentoMock === "NEGATIVO" ? " Lamentamos que sua experiência não tenha sido a ideal, entraremos em contato." : "";
-    
-    return {
-      sentimento: sentimentoMock,
-      resposta_sugerida: `Olá ${params.nomeCliente}! Muito obrigado pela avaliação de ${params.nota} estrelas para nosso ${params.categoriaNegocio} (${params.nomeNegocio}).${desculpa} Esperamos vê-lo novamente em breve.`,
-    };
+    throw new Error("A API Key do Google Gemini não está configurada. Impossível gerar resposta para a avaliação.");
   }
 
   const systemPrompt = `Você é um robô assistente especializado em SEO Local e Relações Públicas.

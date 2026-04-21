@@ -82,13 +82,10 @@ export async function rastrearRanking(negocioId: string): Promise<ResultadoRastr
       }
     } catch (erro) {
       console.error("[Rastreador] Erro Search Console:", erro);
-      erros.push("Falha ao acessar Search Console. Usando estimativa.");
-      // Fallback para simulação
-      novasEntradas += await simularRanking(negocioId, keywords);
+      erros.push("Falha ao acessar Search Console. Sem permissao para buscar palavras reais.");
     }
   } else {
-    // Sem Search Console — simular dados para demo
-    novasEntradas += await simularRanking(negocioId, keywords);
+    erros.push("Search Console não está conectado para buscar o ranking real.");
   }
 
   // Salvar execução
@@ -112,45 +109,11 @@ export async function rastrearRanking(negocioId: string): Promise<ResultadoRastr
 }
 
 /**
- * Simula dados de ranking para demonstração (quando SC não está conectado).
- * Usa heurísticas baseadas no tipo de keyword e aleatoriedade controlada.
+ * (REMOVIDO: simularRanking) A geração de posições fictícias foi desativada em produção.
  */
-async function simularRanking(
-  negocioId: string,
-  keywords: { palavraChave: string; tipo: string }[]
-): Promise<number> {
-  let count = 0;
-
-  for (const kw of keywords) {
-    // Heurística: keywords mais específicas (long tail) tendem a ranquear melhor
-    let basePos = 15;
-    if (kw.tipo === "LONG_TAIL") basePos = 5;
-    else if (kw.tipo === "TRANSACTIONAL") basePos = 8;
-    else if (kw.tipo === "INFORMATIONAL") basePos = 12;
-    else if (kw.tipo === "SECONDARY") basePos = 18;
-
-    // Variação aleatória controlada
-    const variacao = Math.floor(Math.random() * 10) - 3;
-    const posicao = Math.max(1, Math.min(100, basePos + variacao));
-
-    // Maps geralmente 2-5 posições melhor para negócios locais
-    const posicaoMaps = Math.max(1, posicao - Math.floor(Math.random() * 5) - 1);
-
-    await bd.insert(historicoRanking).values({
-      negocioId,
-      palavraChave: kw.palavraChave,
-      posicao,
-      posicaoMaps,
-      fonte: "ESTIMATIVA",
-    });
-    count++;
-  }
-
-  return count;
-}
 
 /**
- * Calcula métricas agregadas de analytics (simuladas quando SC não conectado).
+ * Calcula métricas agregadas de analytics. (Se SC não estiver conectado, retorna 0).
  */
 export function calcularMetricasAnalytics(scConectado: boolean, keywords: number): {
   cliques: number;
@@ -158,17 +121,5 @@ export function calcularMetricasAnalytics(scConectado: boolean, keywords: number
   ctr: number;
   posicaoMedia: number;
 } {
-  if (!scConectado || keywords === 0) {
-    // Dados simulados proporcionais
-    const baseCliques = 45 + Math.floor(Math.random() * 80);
-    const baseImpressoes = baseCliques * (8 + Math.floor(Math.random() * 12));
-    return {
-      cliques: baseCliques * Math.max(1, Math.floor(keywords / 2)),
-      impressoes: baseImpressoes * Math.max(1, Math.floor(keywords / 2)),
-      ctr: parseFloat((Math.random() * 4 + 1.5).toFixed(1)),
-      posicaoMedia: parseFloat((Math.random() * 15 + 5).toFixed(1)),
-    };
-  }
-
   return { cliques: 0, impressoes: 0, ctr: 0, posicaoMedia: 0 };
 }

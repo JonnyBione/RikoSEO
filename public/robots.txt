@@ -1,0 +1,17 @@
+# *
+User-agent: *
+Allow: /
+Disallow: /painel
+Disallow: /onboarding
+Disallow: /api
+Disallow: /_next
+
+# Googlebot
+User-agent: Googlebot
+Allow: /
+
+# Host
+Host: https://localseo.com.br
+
+# Sitemaps
+Sitemap: https://localseo.com.br/sitemap.xml

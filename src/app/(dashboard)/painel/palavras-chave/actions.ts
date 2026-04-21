@@ -62,20 +62,8 @@ export async function gerarSugestoesIA(): Promise<{
     });
     if (!negocioDb) return { sucesso: false, erro: "Negócio não encontrado." };
 
-    // Mock
     if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "dummy") {
-      await new Promise((r) => setTimeout(r, 1500));
-      return {
-        sucesso: true,
-        sugestoes: [
-          { palavra: `${negocioDb.categoria.toLowerCase()} ${negocioDb.cidade.toLowerCase()}`, tipo: "PRIMARY", motivo: "Busca local direta com alto volume" },
-          { palavra: `melhor ${negocioDb.categoria.toLowerCase()} perto de mim`, tipo: "TRANSACTIONAL", motivo: "Intenção de compra imediata" },
-          { palavra: `como escolher ${negocioDb.categoria.toLowerCase()}`, tipo: "INFORMATIONAL", motivo: "Top de funil, atrai tráfego qualificado" },
-          { palavra: `${negocioDb.categoria.toLowerCase()} ${negocioDb.cidade.toLowerCase()} preço`, tipo: "TRANSACTIONAL", motivo: "Intenção comercial forte" },
-          { palavra: `${negocioDb.categoria.toLowerCase()} confiável ${negocioDb.cidade.toLowerCase()}`, tipo: "LONG_TAIL", motivo: "Long tail com baixa concorrência" },
-          { palavra: `dicas de ${negocioDb.categoria.toLowerCase()}`, tipo: "INFORMATIONAL", motivo: "Conteúdo educativo para blog" },
-        ],
-      };
+      return { sucesso: false, erro: "A API Key do Google Gemini não está configurada corretamente." };
     }
 
     const existentes = await bd.query.palavrasChaveNegocio.findMany({

@@ -18,14 +18,8 @@ interface ParamsAgentePost {
 }
 
 export async function gerarPostagemGMB(params: ParamsAgentePost): Promise<ResultadoPost> {
-  // Mock para quando testarmos localmente sem chave
   if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "dummy") {
-    await new Promise((res) => setTimeout(res, 2000));
-    return {
-      conteudo: `✨ Bem-vindo ao ${params.nomeNegocio}! ✨\n\nEstá precisando de um ótimo serviço focado em ${params.categoriaNegocio}? Nossa equipe está pronta para te atender com toda a atenção e qualidade que você merece.\n\n👇 Clique no link abaixo, confira nossos preços ou mande uma mensagem pelo WhatsApp. Não deixe para depois, agende seu horário hoje mesmo!\n\n#${params.categoriaNegocio.replace(/\s+/g,"")} #${params.nomeNegocio.replace(/\s+/g,"")} #AtendimentoDeQualidade #GoogleMeuNegocio`,
-      termo_busca_imagem: params.categoriaNegocio === "Barbearia" ? "barber shop" : params.categoriaNegocio === "Cafeteria" ? "coffee" : "business presentation",
-      tipo: "NOVIDADE",
-    };
+    throw new Error("A API Key do Google Gemini não está configurada. Impossível gerar postagem.");
   }
 
   const systemPrompt = `Você é um Gerente de SEO Local e Social Media impecável no método 'Copywriting Direct Response'.
